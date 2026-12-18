@@ -1,4 +1,5 @@
-FROM ghcr.io/astral-sh/uv:0.10-python3.13-bookworm-slim AS build
+FROM python:3.13-slim-bookworm AS build
+COPY --from=ghcr.io/astral-sh/uv:0.10.4 /uv /bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
