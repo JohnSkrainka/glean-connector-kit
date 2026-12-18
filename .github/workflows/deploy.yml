@@ -1,0 +1,53 @@
+name: Deploy
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }
+      digest: { type: string, required: true }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TF_VAR_image: ${{ vars.ECR_REPOSITORY_URL }}@${{ inputs.digest }}
+      TF_VAR_glean_server_url: ${{ vars.GLEAN_SERVER_URL }}
+      TF_VAR_hubspot_portal_id: ${{ vars.HUBSPOT_PORTAL_ID }}
+      TF_VAR_hubspot_admin_emails: ${{ vars.HUBSPOT_ADMIN_EMAILS }}
+      TF_VAR_vpc_id: ${{ vars.VPC_ID }}
+      TF_VAR_subnet_ids: ${{ vars.SUBNET_IDS }} # a JSON list
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+    defaults:
+      run:
+        working-directory: infra/envs/${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: us-west-2
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: terraform init -input=false -backend-config="bucket=${{ vars.STATE_BUCKET }}"
+      - run: terraform apply -input=false -auto-approve
+      - name: Smoke test with one real incremental sync
+        run: |
+          outputs=$(terraform output -json hubspot)
+          get() { jq -r ".$1" <<< "$outputs"; }
+          network=$(jq -nc --argjson subnets "$TF_VAR_subnet_ids" --arg sg "$(get security_group_id)" \
+            '{awsvpcConfiguration: {subnets: $subnets, securityGroups: [$sg], assignPublicIp: "ENABLED"}}')
+          task=$(aws ecs run-task --cluster "$(get cluster)" --task-definition "$(get task_family)" \
+            --launch-type FARGATE --network-configuration "$network" \
+            --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$(get cluster)" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$(get cluster)" --tasks "$task" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          test "$code" = "0"
+      - name: Mark this image as verified
+        if: inputs.environment == 'staging'
+        run: |
+          aws ssm put-parameter --name /glean-connectors/staging/verified-digest --type String \
+            --overwrite --value "${{ inputs.digest }}"
