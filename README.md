@@ -1,8 +1,16 @@
 # Glean Connector Kit
 
 I built this kit to make [Glean](https://www.glean.com) connectors quicker to write and harder to get
-wrong. It comes with three: **HubSpot** (companies and deals), **Zendesk** (support tickets) and
-**GitHub** (issues and pull requests).
+wrong. It comes with three:
+
+| Source | What it syncs | In the web console | Webhooks |
+| --- | --- | --- | --- |
+| **HubSpot** | Companies and deals | Yes | Yes |
+| **Zendesk** | Support tickets | Yes | Yes |
+| **GitHub** | Issues and pull requests | No, command line only | No |
+
+The console shows HubSpot and Zendesk because together they tell a customer's story: the sale and the support
+that follows. GitHub is there to show the kit handles a very different source.
 
 **Adding a source means writing one dataclass.** It says where the data is, how to read it and who can see
 it. The kit handles the rest: requests, retries, paging, sync order, deletion safety, permission uploads,
@@ -22,7 +30,7 @@ flowchart LR
 
 ## Run the UI
 
-I made a local web console so you can watch the connector work. You don't need a HubSpot, Zendesk,
+I made a local web console so you can watch the HubSpot and Zendesk connectors work. You don't need a HubSpot, Zendesk,
 Glean or AWS account, because it runs against mock servers with made-up data.
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It takes care of Python and the
@@ -46,8 +54,8 @@ it from opening a browser.
 - **Change a record's owner and run an incremental sync.** Only that record is sent, and access moves with it.
 - **Switch to Zendesk and run a sync there too.** Then filter Glean for "Alpine". The company, its renewal and
   a support ticket appear together, which neither tool can show on its own.
-- **Turn on webhooks and click "Edit a sample deal" or "Edit a sample ticket".** The edit reaches Glean without a sync. Run one sync
-  first, because webhooks only start working after that.
+- **Turn on webhooks and click "Edit a sample deal" or "Edit a sample ticket".** The edit reaches Glean without
+  a sync. Run one sync first, because webhooks only start working after that.
 - **Turn on "loses data" and run a full crawl.** The connector refuses to upload the short result,
   so nothing is wiped from Glean.
 
@@ -83,9 +91,23 @@ ZENDESK = SourceDefinition(
 Most of it is data. `directory` is a function, because every source has its own access rules and I want those to
 be easy to read and review. [Writing a connector](docs/writing-a-connector.md) has the full guide.
 
+## Settings for real accounts
+
+Each connector reads its settings from environment variables and its credentials from a secret. The secret is
+a JSON object, kept in AWS Secrets Manager when deployed and in `.local/<source>-secrets.json` when run locally.
+
+| Source | Environment variables | Secret |
+| --- | --- | --- |
+| HubSpot | `HUBSPOT_PORTAL_ID`, and `HUBSPOT_ADMIN_EMAILS` (comma separated) | `client_id` and `client_secret`. `connector auth hubspot` adds the tokens. |
+| Zendesk | `ZENDESK_SUBDOMAIN` | `token`, an admin's OAuth access token, and `webhook_secret` if you use webhooks |
+| GitHub | `GITHUB_REPOS` (comma separated), and `GITHUB_EMAILS` (a JSON object of login to work email) | `token`, only needed for private repositories and higher rate limits |
+
+`uv run connector check <source>` then reads from the source without sending anything to Glean. To sync, also set
+`GLEAN_SERVER_URL` and `GLEAN_INDEXING_API_TOKEN`.
+
 ## Run the demo and tests
 
-I also wrote a terminal demo, which runs the real CLI over HTTP against the same mocks. It covers rate
+I also wrote a terminal demo, which runs the real CLI over HTTP against the mock HubSpot and Glean servers. It covers rate
 limiting, an access change, a deletion, a truncated crawl being refused, and a team change that forces
 a re-crawl.
 
@@ -103,8 +125,8 @@ uv run ruff check
 
 ## What is real and what is mocked
 
-I don't have a Glean instance, a HubSpot portal or a Zendesk account to test against, so I mocked all three. Here is where each
-part stands:
+I don't have a Glean instance, a HubSpot portal or a Zendesk account to test against, so I mocked
+all three. Here is where each part stands:
 
 | Part | Status |
 | --- | --- |
@@ -121,7 +143,7 @@ These are the four decisions that shaped the kit most. I wrote up the reasoning 
 
 - [Deletion safety](docs/adr/0001-deletion-safety.md): a Glean bulk upload replaces the whole index, so a
   crawl that comes back short could wipe it. I check every crawl before it uploads.
-- [Permission mapping](docs/adr/0002-hubspot-permissions.md): HubSpot's API doesn't say who can see a record,
+- [HubSpot permissions](docs/adr/0002-hubspot-permissions.md): HubSpot's API doesn't say who can see a record,
   so I grant access to its owner, the owner's primary team and a list of admins. The write-up covers where
   that can differ from HubSpot.
 - [Webhooks are hints](docs/adr/0003-webhooks-are-hints.md): I use an event only to learn which record to
@@ -136,9 +158,11 @@ These are the four decisions that shaped the kit most. I wrote up the reasoning 
 | [`src/connector_kit`](src/connector_kit) | The kit. Knows nothing about any particular source. |
 | [`src/connectors`](src/connectors) | One definition per source. To add one, see [Writing a connector](docs/writing-a-connector.md). |
 | [`src/connector_app`](src/connector_app) | CLI and Lambda entry points. |
-| [`src/connector_console`](src/connector_console) | The web console. Works with the mocks only. |
+| [`src/connector_console`](src/connector_console) | The web console, for HubSpot and Zendesk. Works with the mocks only. |
 | [`src/mocks`](src/mocks) | Mock Glean, HubSpot, Zendesk and GitHub servers. |
-| [`infra`](infra) | Terraform: one reusable module, used by staging and prod. |
+| [`Dockerfile`](Dockerfile) | The image AWS runs for syncs and webhooks. The web console doesn't need it. |
+| [`infra`](infra) | Terraform: one reusable module, used by staging and prod, and a one-time setup for the image registry. |
+| [`scripts/demo.py`](scripts/demo.py), [`tests`](tests) | The terminal demo, and the tests. |
 | [`docs/delivery`](docs/delivery) | Customer-facing documents: [integration spec](docs/delivery/hubspot-integration-spec.md), [UAT and acceptance](docs/delivery/uat-checklist.md), [handoff](docs/delivery/handoff.md), [runbook](docs/delivery/runbook.md). |
 
 ## Releases

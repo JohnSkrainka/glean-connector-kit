@@ -44,7 +44,7 @@ as an administrator. **Confirm** whether anyone is restricted to "owned only", w
 | Change | Usually appears within |
 | --- | --- |
 | Created, edited or deleted record | A minute or two, through webhooks; 15 minutes if they are delayed |
-| Team or owner change | 15 minutes, plus the length of a full crawl |
+| Someone changes team, or an owner is deactivated | 15 minutes, plus the length of a full crawl |
 | Anything missed | The next nightly crawl |
 
 Glean then needs its own processing time.
@@ -55,7 +55,7 @@ Version `2026-09`, read-only.
 
 | Endpoint | Use | Scope |
 | --- | --- | --- |
-| `POST /oauth/2026-09/token` | Get and refresh access tokens | |
+| `POST /oauth/2026-09/token` | Get and refresh access tokens | `oauth` |
 | `GET /crm/objects/2026-09/{companies,deals}` | Full crawl, and archived records | `crm.objects.companies.read`, `crm.objects.deals.read` |
 | `GET /crm/objects/2026-09/{type}/{id}` | Re-read after a webhook | Same |
 | `POST /crm/objects/2026-09/{type}/search` | Changes since the last sync, and totals | Same |
