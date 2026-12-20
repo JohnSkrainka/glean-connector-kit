@@ -23,10 +23,9 @@ Each environment has its own copy of everything. Names start with `gc-staging-hu
 
 ## First deployment
 
-1. Run Terraform in `infra/bootstrap` once per AWS account, then set the GitHub environment variables that
-   `deploy.yml` reads. Require a reviewer on the `prod` environment. Set the repository variable
-   `DEPLOY_ENABLED` to `true`; releases are skipped without it.
-2. Run the staging release. The first smoke test **will fail**, because the secrets are still empty.
+1. Run Terraform in `infra/bootstrap` once per AWS account. It creates the image registry.
+2. Follow [Releasing](#releasing) for staging, up to and including `terraform apply`. The secrets it creates are
+   empty, so do not run a sync yet.
 3. Put `{"client_id": "...", "client_secret": "..."}` in the `source` secret and `{"token": "..."}` in the
    `glean` secret.
 4. In the HubSpot app, allow the redirect address `http://localhost:8400/callback`. Then authorize it as a
@@ -44,7 +43,19 @@ Each environment has its own copy of everything. Names start with `gc-staging-hu
 
 6. Subscribe the HubSpot app to company and deal creation, deletion, restore, merge and property-change
    events. Use the `webhook_url` Terraform output with `hubspot` added to the end.
-7. Run the staging release again. The smoke test performs the first full crawl.
+7. Run a sync by hand, as described in the [runbook](runbook.md#run-a-sync-by-hand). The first one is a full crawl.
+
+## Releasing
+
+Releases are run by hand by someone with AWS access. Production always gets an image that has already worked in
+staging.
+
+1. Build the image and push it to the registry from `infra/bootstrap`. Lambda rejects multi-manifest images, so
+   keep `--provenance=false`. The tasks and functions run on the architecture set in `infra/modules/connector`.
+2. Note the image's `sha256` digest. In `infra/envs/staging`, run `terraform apply` with `image` set to
+   `<registry>@sha256:<digest>`.
+3. Run an incremental sync by hand and check that it succeeds. Record the digest in your release notes.
+4. After approval, run `terraform apply` in `infra/envs/prod` with the same digest. Do not rebuild.
 
 ## Training session (45 minutes)
 

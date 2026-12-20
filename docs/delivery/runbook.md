@@ -70,6 +70,5 @@ matches the app, and that the URL in HubSpot matches the Terraform output exactl
 
 ## Roll back
 
-Find the previous image digest in the last good production run of the release workflow. Set
-`/glean-connectors/staging/verified-digest` in SSM Parameter Store to it, then run the production release. State is
-compatible in both directions unless the release notes say otherwise.
+Find the previous image digest in the release notes, then run `terraform apply` in `infra/envs/prod` with `image`
+set to it. State is compatible in both directions unless the release notes say otherwise.

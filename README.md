@@ -93,10 +93,12 @@ a re-crawl.
 uv run python scripts/demo.py
 ```
 
-To run the tests:
+To run the tests and the other checks, all on your own machine:
 
 ```bash
 uv run pytest
+uv run mypy
+uv run ruff check
 ```
 
 ## What is real and what is mocked
@@ -111,7 +113,7 @@ part stands:
 | HubSpot server | **Mocked** from HubSpot's public API docs (version 2026-09). Not yet run against a live portal. |
 | Zendesk server | **Mocked** from Zendesk's public API docs. Not yet run against a live account. |
 | GitHub | Reading issues is tested against the live public API with `uv run pytest -m live`. Private repositories are tested with fakes. |
-| AWS | Terraform is validated and has plan-time tests. DynamoDB, SQS and Secrets Manager code is tested with `moto`. **Not yet deployed**, so the release workflows are untested and switched off. |
+| AWS | Terraform is validated and has plan-time tests. DynamoDB, SQS and Secrets Manager code is tested with `moto`. **Not yet deployed**, so the release steps are untested. |
 
 ## Design decisions
 
@@ -141,10 +143,9 @@ These are the four decisions that shaped the kit most. I wrote up the reasoning 
 
 ## Releases
 
-I designed releases so that production only gets a build that has already worked in staging. On Fridays,
-`main` goes to staging, where the workflow runs a real sync and records the image digest if it succeeds.
-On Mondays, production deploys that same digest after approval, with no rebuild in between. These
-workflows are switched off until there is an AWS account to deploy to.
+Releases are run by hand with Terraform, and nothing in this repo runs on GitHub's servers. I build one image,
+deploy it to staging and run a real sync there. If that works, production gets the same image digest, with no
+rebuild in between. The steps are in the [handoff guide](docs/delivery/handoff.md#releasing).
 
 ## How I built this
 
