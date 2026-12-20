@@ -50,8 +50,9 @@ Each environment has its own copy of everything. Names start with `gc-staging-hu
 Releases are run by hand by someone with AWS access. Production always gets an image that has already worked in
 staging.
 
-1. Build the image and push it to the registry from `infra/bootstrap`. Lambda rejects multi-manifest images, so
-   keep `--provenance=false`. The tasks and functions run on the architecture set in `infra/modules/connector`.
+1. Build the image and push it to the registry from `infra/bootstrap`. Use
+   `docker build --platform linux/amd64 --provenance=false`: AWS runs it on x86-64, and Lambda rejects
+   multi-manifest images.
 2. Note the image's `sha256` digest. In `infra/envs/staging`, run `terraform apply` with `image` set to
    `<registry>@sha256:<digest>`.
 3. Run an incremental sync by hand and check that it succeeds. Record the digest in your release notes.
