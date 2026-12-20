@@ -1,4 +1,4 @@
-# HubSpot -> receive (verify, enqueue) -> SQS -> process (re-read record, index or delete)
+# Source -> receive (verify, enqueue) -> SQS -> process (re-read record, index or delete)
 
 locals {
   webhooks = toset(var.enable_webhooks ? ["this"] : [])
@@ -87,7 +87,7 @@ resource "aws_lambda_event_source_mapping" "process" {
   scaling_config { maximum_concurrency = 2 } # keeps bursts under the source's rate limits
 }
 
-# Public by necessity: HubSpot cannot sign AWS requests. The handler checks HubSpot's signature.
+# Public by necessity: sources cannot sign AWS requests. The handler checks the source's signature.
 resource "aws_lambda_function_url" "receive" {
   for_each           = local.webhooks
   function_name      = aws_lambda_function.webhooks["receive"].function_name

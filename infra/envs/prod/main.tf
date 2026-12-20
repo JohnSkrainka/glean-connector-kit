@@ -23,6 +23,11 @@ variable "hubspot_admin_emails" {
   type    = string
   default = ""
 }
+variable "zendesk_subdomain" {
+  type        = string
+  default     = ""
+  description = "Empty leaves the Zendesk connector out."
+}
 variable "github_repos" {
   type        = string
   default     = ""
@@ -62,6 +67,21 @@ module "hubspot" {
   }
 }
 
+module "zendesk" {
+  count            = var.zendesk_subdomain == "" ? 0 : 1
+  source           = "../../modules/connector"
+  environment      = "prod"
+  connector        = "zendesk"
+  datasource       = "zendesktickets"
+  image            = var.image
+  glean_server_url = var.glean_server_url
+  vpc_id           = var.vpc_id
+  subnet_ids       = var.subnet_ids
+  alarm_topic_arn  = aws_sns_topic.alarms.arn
+  enable_webhooks  = true
+  settings         = { ZENDESK_SUBDOMAIN = var.zendesk_subdomain }
+}
+
 module "github" {
   count            = var.github_repos == "" ? 0 : 1
   source           = "../../modules/connector"
@@ -80,3 +100,4 @@ module "github" {
 }
 
 output "hubspot" { value = module.hubspot }
+output "zendesk" { value = module.zendesk }

@@ -10,8 +10,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException
 from fastapi.responses import JSONResponse, Response
+
+from mocks.base import MockApi
 
 CLIENT_ID = "mock-client"
 CLIENT_SECRET = "mock-client-secret"
@@ -23,7 +25,7 @@ def iso(when: datetime) -> str:
 
 
 @dataclass
-class MockHubSpot:
+class MockHubSpot(MockApi):
     """An in-memory portal. Call the methods to act as a HubSpot user would."""
 
     objects: dict[str, dict[str, dict[str, Any]]] = field(
@@ -33,10 +35,6 @@ class MockHubSpot:
     refresh_token: str = "refresh-0"
     access_token: str = ""
     search_cap: int = 10_000
-    failures: list[Response] = field(default_factory=list)  # responses to return first
-    rate_limit_every: int = 0  # every Nth request gets a 429
-    truncate_lists_at: int | None = None  # simulates a source that silently returns less
-    requests: list[str] = field(default_factory=list)
     _next_id: int = 100
 
     def add_owner(self, owner_id: str, email: str, *teams: tuple[str, bool]) -> None:
@@ -77,20 +75,15 @@ class MockHubSpot:
 def create_app(hub: MockHubSpot) -> FastAPI:
     app = FastAPI()
 
-    @app.middleware("http")
-    async def gate(request: Request, call_next: Any) -> Response:
-        hub.requests.append(f"{request.method} {request.url.path}")
-        if hub.failures:
-            return hub.failures.pop(0)
-        if hub.rate_limit_every and len(hub.requests) % hub.rate_limit_every == 0:
-            return rate_limited("TEN_SECONDLY_ROLLING", {"Retry-After": "0"})
-        if not request.url.path.startswith("/oauth/") and (
-            not hub.access_token
-            or request.headers.get("authorization") != f"Bearer {hub.access_token}"
-        ):
-            return JSONResponse({"status": "error", "category": "EXPIRED_AUTHENTICATION"}, 401)
-        response: Response = await call_next(request)
-        return response
+    hub.guard(
+        app,
+        token=lambda: hub.access_token,
+        rate_limited=lambda: rate_limited("TEN_SECONDLY_ROLLING", {"Retry-After": "0"}),
+        unauthorized=lambda: JSONResponse(
+            {"status": "error", "category": "EXPIRED_AUTHENTICATION"}, 401
+        ),
+        open_paths="/oauth/",
+    )
 
     @app.post(f"/oauth/{V}/token")
     async def token(

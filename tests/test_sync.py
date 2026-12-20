@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -9,8 +10,8 @@ import pytest
 from connector_kit.engine import EngineConfig, GuardTripped, Mode, QualityError
 from connector_kit.http import ApiError
 from connector_kit.models import Permissions
+from connector_kit.rest import RestSource
 from connector_kit.state import LockHeld, run_lock
-from connectors.hubspot.source import HubSpotSource
 
 ALL = ["Acme", "Acme renewal", "Birch", "Unassigned"]
 
@@ -67,13 +68,13 @@ def test_failed_incremental_is_retried_from_the_same_point(world):
 
 
 def test_change_made_during_a_crawl_is_caught_by_the_next_run(world, monkeypatch):
-    original = HubSpotSource.list_all
+    original = RestSource.list_all
 
     def list_all(self):
         yield from original(self)
         world.hub.create("deals", dealname="Created mid-crawl", hubspot_owner_id="1")
 
-    monkeypatch.setattr(HubSpotSource, "list_all", list_all)
+    monkeypatch.setattr(RestSource, "list_all", list_all)
     world.engine().run(Mode.FULL)
     assert "Created mid-crawl" not in world.titles
     world.engine().run(Mode.INCREMENTAL)
@@ -112,13 +113,13 @@ def test_short_first_crawl_is_caught_by_the_sources_own_total(world):
 
 def test_crawl_that_fails_part_way_does_not_touch_the_index(world, monkeypatch):
     world.engine().run(Mode.FULL)
-    original = HubSpotSource.list_all
+    original = RestSource.list_all
 
     def list_all(self):
         yield next(original(self))
         raise ApiError(500, "GET", "/crm", "boom")
 
-    monkeypatch.setattr(HubSpotSource, "list_all", list_all)
+    monkeypatch.setattr(RestSource, "list_all", list_all)
     with pytest.raises(ApiError):
         world.engine().run(Mode.FULL)
     assert world.titles == ALL
@@ -230,7 +231,7 @@ def test_losing_an_extra_team_revokes_access_incrementally(world):
 
 def test_grant_to_an_unknown_group_blocks_the_upload(world, monkeypatch):
     bad = Permissions(groups=frozenset({"typo"}))
-    monkeypatch.setattr(HubSpotSource, "map_permissions", lambda *_: bad)
+    monkeypatch.setattr(RestSource, "map_permissions", lambda *_: bad)
     with pytest.raises(QualityError, match=r"unknown_principal.*group:typo"):
         world.engine().run(Mode.FULL)
     assert world.titles == []
@@ -245,7 +246,7 @@ def test_sync_survives_steady_rate_limiting_on_both_sides(world):
     world.glean.failures = [(429, {"Retry-After": "0"})] * 2
     world.engine().run(Mode.FULL)
     assert len(world.titles) == 254
-    assert world.sleeps
+    assert world.hub.rejected > 0
 
 
 def test_expired_token_is_refreshed_and_rotation_is_saved(world):
@@ -258,6 +259,14 @@ def test_expired_token_is_refreshed_and_rotation_is_saved(world):
     assert second["refresh_token"] == world.hub.refresh_token != first["refresh_token"]
 
 
+def cap_searches_at(world, cap):
+    """The same definition with a smaller cap, so that a test can reach it."""
+    objects = tuple(
+        replace(t, changes=replace(t.changes, cap=cap)) for t in world.definition.objects
+    )
+    world.definition = replace(world.definition, objects=objects)
+
+
 def test_search_pages_past_the_result_cap_without_gaps(world, now):
     world.hub.search_cap = 5
     start = now + timedelta(minutes=1)
@@ -266,19 +275,18 @@ def test_search_pages_past_the_result_cap_without_gaps(world, now):
         world.hub.create("deals", start + timedelta(seconds=n // 2), dealname=f"D{n}")
         for n in range(23)
     ]
-    client = world.client(search_result_cap=5)
-    rows = [r["id"] for r in client.search_modified("deals", start, ("dealname",))]
-    assert rows == expected
+    cap_searches_at(world, 5)
+    found = [r.id for r in world.source().list_changed(start)]
+    assert found == expected
 
 
-def test_too_many_records_with_one_timestamp_falls_back_to_a_full_crawl(world, now, monkeypatch):
+def test_too_many_records_with_one_timestamp_falls_back_to_a_full_crawl(world, now):
     world.engine().run(Mode.FULL)
     world.hub.search_cap = 5
     stamp = now + timedelta(minutes=1)
     for n in range(8):
         world.hub.create("deals", stamp, dealname=f"Import {n}", hubspot_owner_id="1")
-    client = world.client
-    monkeypatch.setattr(world, "client", lambda: client(search_result_cap=5))
+    cap_searches_at(world, 5)
     assert world.engine().run(Mode.INCREMENTAL).mode == Mode.FULL
     assert len(world.titles) == 12
 

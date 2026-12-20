@@ -16,13 +16,15 @@ from urllib.parse import parse_qs, urlparse
 import httpx
 
 from connector_app.runtime import build_engine, build_sink, build_source, secret_store
+from connector_kit.auth import OAuth2
 from connector_kit.engine import Mode
 from connector_kit.http import HttpClient
+from connector_kit.rest import base_url_of
 from connector_kit.state import LockHeld
-from connectors.hubspot.auth import HubSpotAuth, authorize_url
 from connectors.registry import CONNECTORS
 
 REDIRECT_URI = "http://localhost:8400/callback"
+OAUTH = {name: d.auth for name, d in CONNECTORS.items() if isinstance(d.auth, OAuth2)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -41,7 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("connector", choices=CONNECTORS)
     register = commands.add_parser("register", help="create or update the Glean datasource")
     register.add_argument("connector", choices=CONNECTORS)
-    commands.add_parser("auth-hubspot", help="authorize HubSpot in a browser and store the tokens")
+    auth = commands.add_parser("auth", help="authorize in a browser and store the tokens")
+    auth.add_argument("connector", choices=OAUTH)
+    old_name = commands.add_parser("auth-hubspot", help="the same as `auth hubspot`")
+    old_name.set_defaults(connector="hubspot")
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -60,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         build_sink(source).register(source.datasource)
         print(f"registered {source.datasource.name}")
         return 0
-    return _auth_hubspot()
+    return _auth(args.connector)
 
 
 def _terminate(signum: int, frame: FrameType | None) -> None:
@@ -95,12 +100,13 @@ def _check(connector: str) -> int:
     return 0
 
 
-def _auth_hubspot() -> int:
-    store = secret_store("hubspot")
+def _auth(connector: str) -> int:
+    label, oauth = CONNECTORS[connector].label, OAUTH[connector]
+    store = secret_store(connector)
     values = store.read()
     for key in ("client_id", "client_secret"):
         if not values.get(key):
-            values[key] = os.environ[f"HUBSPOT_{key.upper()}"]
+            values[key] = os.environ[f"{connector}_{key}".upper()]
     store.write(values)
 
     state = secrets.token_urlsafe(24)
@@ -120,18 +126,17 @@ def _auth_hubspot() -> int:
         def log_message(self, format: str, *args: object) -> None:
             return  # the default would print the authorization code
 
-    url = authorize_url(values["client_id"], REDIRECT_URI, state)
-    print(f"Opening HubSpot to authorize. If nothing opens, visit:\n{url}")
+    url = oauth.consent_url(values["client_id"], REDIRECT_URI, state)
+    print(f"Opening {label} to authorize. If nothing opens, visit:\n{url}")
     webbrowser.open(url)
     with HTTPServer(("localhost", 8400), Callback) as server:
         while "code" not in received:
             server.handle_request()
 
-    base_url = os.environ.get("HUBSPOT_BASE_URL", "https://api.hubapi.com")
-    HubSpotAuth(HttpClient(httpx.Client(timeout=30)), store, base_url).exchange_code(
-        received["code"], REDIRECT_URI
-    )
-    print("HubSpot authorized; tokens stored.")
+    base_url = base_url_of(CONNECTORS[connector], os.environ)
+    tokens = oauth.tokens(HttpClient(httpx.Client(timeout=30)), store, base_url)
+    tokens.exchange_code(received["code"], REDIRECT_URI)
+    print(f"{label} authorized; tokens stored.")
     return 0
 
 

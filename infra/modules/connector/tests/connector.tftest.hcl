@@ -21,6 +21,10 @@ run "with_webhooks" {
     error_message = "Expected the receive and process functions."
   }
   assert {
+    condition     = local.env["CONNECTOR"] == "hubspot"
+    error_message = "The webhook functions read CONNECTOR to know which source they serve."
+  }
+  assert {
     condition     = alltrue([for rule in aws_security_group.sync.egress : rule.to_port == 443])
     error_message = "Sync tasks should only make HTTPS calls."
   }

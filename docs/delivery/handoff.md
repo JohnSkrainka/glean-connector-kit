@@ -33,7 +33,7 @@ Each environment has its own copy of everything. Names start with `gc-staging-hu
    HubSpot super admin. This writes tokens straight to the secret:
 
    ```bash
-   CONNECTOR_SECRET_ID=gc-staging-hubspot/source uv run connector auth-hubspot
+   CONNECTOR_SECRET_ID=gc-staging-hubspot/source uv run connector auth hubspot
    ```
 
 5. With the environment variables from the task definition set, create the Glean datasource:

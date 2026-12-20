@@ -1,0 +1,612 @@
+{
+ "all": [
+  {
+   "document": {
+    "body": "Description: Makes anvils\nDomain: acme.test\nIndustry: Retail\nCity: Boulder\nState: Colorado",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": "1",
+    "permissions": {
+     "groups": [
+      "crm-admins",
+      "team-10"
+     ],
+     "public": false,
+     "users": [
+      "1"
+     ]
+    },
+    "properties": {
+     "industry": "Retail",
+     "lifecyclestage": "customer"
+    },
+    "ref": {
+     "id": "company-101",
+     "object_type": "company"
+    },
+    "title": "Acme",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-2/101"
+   },
+   "record": [
+    "companies",
+    "101"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15.250000+00:00",
+    "owner_id": "2",
+    "permissions": {
+     "groups": [
+      "crm-admins",
+      "team-20"
+     ],
+     "public": false,
+     "users": [
+      "2"
+     ]
+    },
+    "properties": {},
+    "ref": {
+     "id": "company-102",
+     "object_type": "company"
+    },
+    "title": "Untitled company 102",
+    "updated_at": "2026-03-01T12:30:15.250000+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-2/102"
+   },
+   "record": [
+    "companies",
+    "102"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [
+      "crm-admins"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {},
+    "ref": {
+     "id": "company-103",
+     "object_type": "company"
+    },
+    "title": "Queued",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-2/103"
+   },
+   "record": [
+    "companies",
+    "103"
+   ]
+  },
+  {
+   "document": {
+    "body": "Amount: 48000\nStage: contractsent\nClose date: 2026-06-01",
+    "created_at": "2026-03-01T12:30:15.250000+00:00",
+    "owner_id": "2",
+    "permissions": {
+     "groups": [
+      "crm-admins",
+      "team-20"
+     ],
+     "public": false,
+     "users": [
+      "2"
+     ]
+    },
+    "properties": {
+     "dealstage": "contractsent",
+     "pipeline": "default"
+    },
+    "ref": {
+     "id": "deal-104",
+     "object_type": "deal"
+    },
+    "title": "Renewal",
+    "updated_at": "2026-03-01T12:30:15.250000+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-3/104"
+   },
+   "record": [
+    "deals",
+    "104"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [
+      "crm-admins"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {},
+    "ref": {
+     "id": "deal-105",
+     "object_type": "deal"
+    },
+    "title": "Unassigned",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-3/105"
+   },
+   "record": [
+    "deals",
+    "105"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15.250000+00:00",
+    "owner_id": "2",
+    "permissions": {
+     "groups": [
+      "crm-admins",
+      "team-20"
+     ],
+     "public": false,
+     "users": [
+      "2"
+     ]
+    },
+    "properties": {},
+    "ref": {
+     "id": "company-102",
+     "object_type": "company"
+    },
+    "title": "Untitled company 102",
+    "updated_at": "2026-03-01T12:30:15.250000+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-2/102"
+   },
+   "record": [
+    "companies",
+    "102"
+   ]
+  },
+  {
+   "document": {
+    "body": "Amount: 48000\nStage: contractsent\nClose date: 2026-06-01",
+    "created_at": "2026-03-01T12:30:15.250000+00:00",
+    "owner_id": "2",
+    "permissions": {
+     "groups": [
+      "crm-admins",
+      "team-20"
+     ],
+     "public": false,
+     "users": [
+      "2"
+     ]
+    },
+    "properties": {
+     "dealstage": "contractsent",
+     "pipeline": "default"
+    },
+    "ref": {
+     "id": "deal-104",
+     "object_type": "deal"
+    },
+    "title": "Renewal",
+    "updated_at": "2026-03-01T12:30:15.250000+00:00",
+    "url": "https://app.hubspot.com/contacts/555/record/0-3/104"
+   },
+   "record": [
+    "deals",
+    "104"
+   ]
+  }
+ ],
+ "datasource": {
+  "category": "CRM",
+  "display_name": "HubSpot CRM",
+  "home_url": "https://app.hubspot.com/contacts/555",
+  "name": "hubspotcrm",
+  "object_types": {
+   "company": "Company",
+   "deal": "Deal"
+  },
+  "properties": [
+   {
+    "label": "Industry",
+    "name": "industry"
+   },
+   {
+    "label": "Lifecycle stage",
+    "name": "lifecyclestage"
+   },
+   {
+    "label": "Deal stage",
+    "name": "dealstage"
+   },
+   {
+    "label": "Pipeline",
+    "name": "pipeline"
+   }
+  ],
+  "url_regex": "https://app\\.hubspot\\.com/contacts/555/record/.*"
+ },
+ "deleted": [
+  {
+   "id": "deal-107",
+   "object_type": "deal"
+  }
+ ],
+ "expected_count": 5,
+ "get": {
+  "companies 101": {
+   "now": {
+    "document": {
+     "body": "Description: Makes anvils\nDomain: acme.test\nIndustry: Retail\nCity: Boulder\nState: Colorado",
+     "created_at": "2026-01-01T00:00:00+00:00",
+     "owner_id": "1",
+     "permissions": {
+      "groups": [
+       "crm-admins",
+       "team-10"
+      ],
+      "public": false,
+      "users": [
+       "1"
+      ]
+     },
+     "properties": {
+      "industry": "Retail",
+      "lifecyclestage": "customer"
+     },
+     "ref": {
+      "id": "company-101",
+      "object_type": "company"
+     },
+     "title": "Acme",
+     "updated_at": "2026-01-01T00:00:00+00:00",
+     "url": "https://app.hubspot.com/contacts/555/record/0-2/101"
+    },
+    "record": [
+     "companies",
+     "101"
+    ]
+   },
+   "ref": {
+    "id": "company-101",
+    "object_type": "company"
+   }
+  },
+  "deals 106": {
+   "now": null,
+   "ref": {
+    "id": "deal-106",
+    "object_type": "deal"
+   }
+  },
+  "deals 999": {
+   "now": null,
+   "ref": {
+    "id": "deal-999",
+    "object_type": "deal"
+   }
+  }
+ },
+ "identities": {
+  "groups": {
+   "crm-admins": [
+    "9"
+   ],
+   "team-10": [
+    "1"
+   ],
+   "team-20": [
+    "1",
+    "2"
+   ]
+  },
+  "users": [
+   {
+    "active": true,
+    "email": "ana@example.com",
+    "id": "1",
+    "name": "Ana Example"
+   },
+   {
+    "active": true,
+    "email": "Ben@example.com",
+    "id": "2",
+    "name": "Ben@example.com"
+   },
+   {
+    "active": true,
+    "email": "root@example.com",
+    "id": "9",
+    "name": "Root Example"
+   }
+  ]
+ },
+ "requests": [
+  {
+   "body": [
+    [
+     "client_id",
+     "mock-client"
+    ],
+    [
+     "client_secret",
+     "mock-client-secret"
+    ],
+    [
+     "grant_type",
+     "refresh_token"
+    ],
+    [
+     "refresh_token",
+     "refresh-0"
+    ]
+   ],
+   "call": "POST /oauth/2026-09/token",
+   "headers": {
+    "accept": "*/*"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/companies",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "archived",
+     "false"
+    ],
+    [
+     "limit",
+     "100"
+    ],
+    [
+     "properties",
+     "name,description,domain,industry,city,state,lifecyclestage,hubspot_owner_id,hs_lastmodifieddate"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/companies",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "archived",
+     "true"
+    ],
+    [
+     "limit",
+     "100"
+    ],
+    [
+     "properties",
+     ""
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/companies/101",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "properties",
+     "name,description,domain,industry,city,state,lifecyclestage,hubspot_owner_id,hs_lastmodifieddate"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/deals",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "archived",
+     "false"
+    ],
+    [
+     "limit",
+     "100"
+    ],
+    [
+     "properties",
+     "dealname,description,amount,dealstage,closedate,pipeline,hubspot_owner_id,hs_lastmodifieddate"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/deals",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "archived",
+     "true"
+    ],
+    [
+     "limit",
+     "100"
+    ],
+    [
+     "properties",
+     ""
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/deals/106",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "properties",
+     "dealname,description,amount,dealstage,closedate,pipeline,hubspot_owner_id,hs_lastmodifieddate"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/objects/2026-09/deals/999",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "properties",
+     "dealname,description,amount,dealstage,closedate,pipeline,hubspot_owner_id,hs_lastmodifieddate"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /crm/owners/2026-09",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": [
+    [
+     "archived",
+     "false"
+    ],
+    [
+     "limit",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": {
+    "filterGroups": [],
+    "limit": 1
+   },
+   "call": "POST /crm/objects/2026-09/companies/search",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": []
+  },
+  {
+   "body": {
+    "filterGroups": [],
+    "limit": 1
+   },
+   "call": "POST /crm/objects/2026-09/deals/search",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": []
+  },
+  {
+   "body": {
+    "filterGroups": [
+     {
+      "filters": [
+       {
+        "operator": "GTE",
+        "propertyName": "hs_lastmodifieddate",
+        "value": "1769904000000"
+       }
+      ]
+     }
+    ],
+    "limit": 200,
+    "properties": [
+     "dealname",
+     "description",
+     "amount",
+     "dealstage",
+     "closedate",
+     "pipeline",
+     "hubspot_owner_id",
+     "hs_lastmodifieddate"
+    ],
+    "sorts": [
+     {
+      "direction": "ASCENDING",
+      "propertyName": "hs_lastmodifieddate"
+     }
+    ]
+   },
+   "call": "POST /crm/objects/2026-09/deals/search",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": []
+  },
+  {
+   "body": {
+    "filterGroups": [
+     {
+      "filters": [
+       {
+        "operator": "GTE",
+        "propertyName": "hs_lastmodifieddate",
+        "value": "1769904000000"
+       }
+      ]
+     }
+    ],
+    "limit": 200,
+    "properties": [
+     "name",
+     "description",
+     "domain",
+     "industry",
+     "city",
+     "state",
+     "lifecyclestage",
+     "hubspot_owner_id",
+     "hs_lastmodifieddate"
+    ],
+    "sorts": [
+     {
+      "direction": "ASCENDING",
+      "propertyName": "hs_lastmodifieddate"
+     }
+    ]
+   },
+   "call": "POST /crm/objects/2026-09/companies/search",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer access-1"
+   },
+   "query": []
+  }
+ ]
+}

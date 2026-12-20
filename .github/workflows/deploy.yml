@@ -16,6 +16,7 @@ jobs:
       TF_VAR_glean_server_url: ${{ vars.GLEAN_SERVER_URL }}
       TF_VAR_hubspot_portal_id: ${{ vars.HUBSPOT_PORTAL_ID }}
       TF_VAR_hubspot_admin_emails: ${{ vars.HUBSPOT_ADMIN_EMAILS }}
+      TF_VAR_zendesk_subdomain: ${{ vars.ZENDESK_SUBDOMAIN }} # unset leaves Zendesk out
       TF_VAR_vpc_id: ${{ vars.VPC_ID }}
       TF_VAR_subnet_ids: ${{ vars.SUBNET_IDS }} # a JSON list
       TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}

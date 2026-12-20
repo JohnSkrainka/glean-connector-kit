@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from connector_kit.http import ApiError, HttpClient, QuotaExhausted, Throttle, parse_retry_after
-from connectors.hubspot.client import daily_limit_reached
+from connectors.hubspot.source import daily_limit_reached
 
 
 def client(responses, **kwargs):

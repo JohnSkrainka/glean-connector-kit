@@ -11,6 +11,7 @@ locals {
   name = "gc-${var.environment}-${var.connector}"
   env = merge(var.settings, {
     ENVIRONMENT         = var.environment
+    CONNECTOR           = var.connector
     STATE_TABLE         = aws_dynamodb_table.state.name
     CONNECTOR_SECRET_ID = aws_secretsmanager_secret.connector.arn
     GLEAN_SECRET_ID     = aws_secretsmanager_secret.glean.arn
