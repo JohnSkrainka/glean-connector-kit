@@ -9,6 +9,8 @@ import json
 import re
 import time
 
+from connector_kit.definition import Webhook, WebhookRequest
+
 MAX_AGE_SECONDS = 300
 OBJECT_TYPES = {"company": "companies", "deal": "deals"}
 # HubSpot decodes exactly these in the query string before signing.
@@ -58,3 +60,21 @@ def affected_records(body: bytes) -> list[tuple[str, str]]:
             if record_id:
                 found[(object_type, str(record_id))] = None
     return list(found)
+
+
+def verify(request: WebhookRequest, secret: str) -> bool:
+    return is_authentic(
+        secret,
+        request.method,
+        request.url,
+        request.body,
+        request.headers.get("x-hubspot-request-timestamp", ""),
+        request.headers.get("x-hubspot-signature-v3", ""),
+    )
+
+
+WEBHOOK = Webhook(
+    secret="client_secret",  # noqa: S106 - the name of a secret, not its value
+    is_authentic=verify,
+    records=affected_records,
+)

@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connector console</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f9f9f9, #0b0b0b);
+  --surface: light-dark(#ffffff, #191919);
+  --ink: light-dark(#191919, #efefef);
+  --muted: light-dark(#666666, #9c9c9c);
+  --line: light-dark(#e7e7e7, #303030);
+  --edge: light-dark(#c2c2c2, #474747);
+  --accent: light-dark(#2370cd, #338ced);
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --full: light-dark(#257de0, #338ced);
+  --incremental: light-dark(#f47230, #e76624);
+  --webhook: light-dark(#00b894, #00a888);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, p, ol { margin: 0; }
+h1 { font-size: 17px; }
+h2 { font-size: 15px; }
+h3 { font-size: 13px; }
+.muted { color: var(--muted); }
+button, select, input { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--edge); border-radius: 6px; padding: 5px 9px; min-width: 0; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: light-dark(#2370cd, #2370cd); border-color: transparent; color: #fff; }
+button.plain { border-color: transparent; background: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header p { flex: 1 1 320px; }
+main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 16px 20px; align-items: start; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; }
+@media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.people label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.scroll { max-height: 440px; overflow: auto; border-block: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); position: sticky; top: 0; background: var(--surface); padding: 6px 4px; z-index: 1; }
+td { border-top: 1px solid var(--line); padding: 4px; vertical-align: middle; }
+td input { width: 100%; border-color: transparent; padding: 4px 5px; text-overflow: ellipsis; }
+td input:hover { border-color: var(--edge); }
+td select { padding: 4px; }
+tr.deleted .name { text-decoration: line-through; color: var(--muted); padding: 5px 6px; }
+.status { white-space: nowrap; font-size: 12px; }
+.dot { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; margin-right: 5px; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; background: var(--muted); vertical-align: 1px; }
+.dot.good { background: var(--good); }
+.dot.warning { background: var(--warning); color: #0b0b0b; }
+.dot.critical { background: var(--critical); }
+form.add { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px; }
+.trigger { display: grid; gap: 8px; justify-items: start; border-top: 1px solid var(--line); padding-top: 12px; }
+.trigger:first-of-type { border-top: 0; padding-top: 0; }
+.toggle { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; cursor: pointer; }
+.toggle input { margin-top: 3px; }
+.toggle span + span { grid-column: 2; font-size: 12px; }
+.rate { display: flex; align-items: baseline; gap: 8px; }
+.rate strong { font-size: 26px; font-weight: 600; }
+.list { list-style: none; padding: 0; margin: 0; max-height: 400px; overflow: auto; }
+.list li { border-top: 1px solid var(--line); padding: 8px 2px; }
+.list li:first-child { border-top: 0; }
+.small { font-size: 12px; }
+.between { display: flex; justify-content: space-between; gap: 10px; }
+.error { margin-top: 4px; overflow-wrap: anywhere; }
+.as { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.as button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.as button { display: grid; padding: 6px 4px; }
+#search { width: 100%; }
+#flow { margin: 16px 20px 0; }
+.canvas { overflow-x: auto; }
+#flow svg { display: block; width: 100%; min-width: 860px; height: auto; }
+#flow rect { fill: var(--surface); stroke: var(--edge); stroke-width: 1.5; transition: stroke .25s; }
+#flow text { fill: var(--ink); font-size: 14px; font-weight: 600; }
+#flow text.sub { fill: var(--muted); font-size: 12px; font-weight: 400; }
+#flow .route { fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 4 5; }
+#flow .trail { fill: none; stroke: var(--tone); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+#flow .trail.lit { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .55s linear; }
+#flow .packet { fill: var(--tone); stroke: var(--surface); stroke-width: 2; }
+#flow .node.lit rect { stroke: var(--tone); stroke-width: 3; }
+#flow .node.waiting rect { animation: waiting 1s ease-in-out infinite alternate; }
+#flow .node.armed:not(.lit) rect { stroke: var(--webhook); stroke-width: 2.5; stroke-dasharray: 6 4; }
+#flow .route.armed { stroke: var(--webhook); stroke-width: 2; }
+@keyframes waiting { to { stroke-opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  #flow .trail.lit { transition: none; }
+  #flow .node.waiting rect { animation: none; }
+}
+#viewer { margin: 0 20px 24px; }
+#source { margin: 16px 20px 0; }
+#sources button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .panes { grid-template-columns: minmax(0, 1fr); } }
+#changes { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow: auto; border-block: 1px solid var(--line); }
+#changes button { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); padding: 8px 6px; }
+#changes button:hover { background: var(--page); }
+#changes button[aria-pressed="true"] { background: var(--page); box-shadow: inset 3px 0 0 var(--accent); }
+.dot.accent { background: light-dark(#2370cd, #2370cd); }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 640px) { .compare { grid-template-columns: minmax(0, 1fr); } }
+#detail { display: grid; gap: 12px; min-width: 0; }
+#detail dl { margin: 6px 0 0; }
+#detail dl > div { border-top: 1px solid var(--line); padding: 6px 0 6px 8px; }
+#detail dl > div.changed { box-shadow: inset 3px 0 0 var(--warning); }
+#detail dt { color: var(--muted); font-size: 12px; }
+#detail dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+#detail del { color: var(--muted); display: block; }
+#detail details { margin: 0; padding: 8px 12px; min-width: 0; }
+pre { margin: 8px 0 0; max-height: 320px; overflow: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+details { margin: 16px 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+summary { cursor: pointer; font-weight: 600; }
+details ol { padding: 8px 0 2px 20px; display: grid; gap: 4px; max-width: 900px; }
+#problem { margin: 16px 20px 0; padding: 10px 14px; border: 1px solid var(--critical); border-radius: 10px; background: var(--surface); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Connector console</h1>
+  <p class="muted">HubSpot, Zendesk and Glean are mocks with made-up data. The connectors between them are the real code.</p>
+  <button id="reset">Start over</button>
+</header>
+
+<p id="problem" role="alert" hidden></p>
+
+<details open>
+  <summary>Things to try</summary>
+  <ol>
+    <li>Run a full crawl, then switch between people in Glean to see how access differs. Scroll down to see each document it loaded.</li>
+    <li>Give one of Ana's records to Ben and delete another, then run an incremental sync.</li>
+    <li>Switch to Zendesk and sync it too. Then filter Glean for “Alpine”: the company, its renewal and a support ticket appear together.</li>
+    <li>Turn on webhooks, then edit a record. It reaches Glean on its own, without a sync.</li>
+    <li>Turn on “loses data” and run a full crawl. The connector refuses to upload it.</li>
+    <li>Turn that off, then move Cam to the other team and sync. Cam's access changes in both sources, but only HubSpot needs a full crawl for it.</li>
+  </ol>
+</details>
+
+<section id="source" aria-labelledby="h-source">
+  <div class="row">
+    <h2 id="h-source">Source</h2>
+    <div class="row" id="sources" role="group" aria-labelledby="h-source"></div>
+    <span class="muted small" id="code"></span>
+  </div>
+</section>
+
+<section id="flow" aria-labelledby="h-flow">
+  <div class="between"><h2 id="h-flow">How data moves</h2><span class="muted small">Dashed lines are possible routes. Color shows the last thing you did.</span></div>
+  <div class="canvas" tabindex="0" aria-label="Data flow diagram">
+    <svg viewBox="0 0 1200 248" id="diagram" aria-hidden="true"></svg>
+  </div>
+  <p class="small" id="story" role="status"></p>
+</section>
+
+<main>
+  <section aria-labelledby="h-hub">
+    <div class="between"><h2 id="h-hub" class="source-name"></h2><span class="muted small">Edit anything here</span></div>
+    <div class="people" id="people"></div>
+    <div class="scroll" tabindex="0" aria-label="Source records">
+      <table>
+        <thead><tr><th>Record</th><th id="owner-word"></th><th>In Glean</th><th><span hidden>Delete</span></th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+    </div>
+    <form class="add" id="add">
+      <select name="kind" aria-label="Type"></select>
+      <input name="title" placeholder="New record name" aria-label="Name" maxlength="120" required>
+      <select name="owner" aria-label="Owner"></select>
+      <button>Add</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-sync">
+    <h2 id="h-sync">Connector</h2>
+    <div class="trigger">
+      <h3>Syncs</h3>
+      <p class="muted small">The connector asks <span class="source-name"></span> for data. In production this runs on a schedule; here you press the button.</p>
+      <div class="row">
+      <button class="primary" data-sync="incremental">Incremental sync</button>
+      <button data-sync="full">Full crawl</button>
+      <span class="muted small" id="busy" role="status"></span>
+      </div>
+    </div>
+    <div class="trigger">
+      <h3>Webhooks</h3>
+      <p class="muted small"><span class="source-name"></span> tells the connector the moment a record is edited, so nobody has to run a sync. The sync buttons never send one.</p>
+      <label class="toggle"><input type="checkbox" data-setting="webhooks"><span><span class="source-name"></span> sends webhooks</span><span class="muted" id="webhook-state"></span></label>
+      <button id="sample-edit"></button>
+    </div>
+    <div class="trigger">
+      <h3>Make it harder</h3>
+      <label class="toggle"><input type="checkbox" data-setting="rate_limited"><span><span class="source-name"></span> limits requests</span><span class="muted">Every third request is rejected and retried</span></label>
+      <label class="toggle"><input type="checkbox" data-setting="losing_data"><span><span class="source-name"></span> loses data</span><span class="muted">Full crawls get only a few records, with no error</span></label>
+    </div>
+    <div>
+      <h3>Scheduled syncs that succeeded</h3>
+      <div class="rate"><strong id="rate"></strong><span class="muted small" id="rate-note"></span></div>
+    </div>
+    <div><h3>Runs</h3><ul class="list" id="runs"></ul></div>
+  </section>
+
+  <section aria-labelledby="h-glean">
+    <div class="between"><h2 id="h-glean">Glean</h2><span class="muted small" id="indexed"></span></div>
+    <div><h3 style="margin-bottom:6px">Search as</h3><div class="as" id="as"></div></div>
+    <input id="search" type="search" placeholder="Filter by title" aria-label="Filter by title">
+    <div><p class="muted small" id="found" role="status"></p><ul class="list" id="results"></ul></div>
+  </section>
+</main>
+
+<section id="viewer" aria-labelledby="h-viewer">
+  <div class="row">
+    <h2 id="h-viewer">What each load put into Glean</h2>
+    <select id="load" aria-label="Load"></select>
+    <select id="action" aria-label="Show"></select>
+  </div>
+  <p class="small" id="load-note" role="status"></p>
+  <div class="panes" id="panes">
+    <ul id="changes" aria-label="Documents"></ul>
+    <div id="detail"></div>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Text is always set as text, never as HTML, so record names cannot inject markup.
+function el(tag, props = {}, ...children) {
+  const { data, ...rest } = props;
+  const node = Object.assign(document.createElement(tag), rest);
+  Object.assign(node.dataset, data);
+  node.append(...children);
+  return node;
+}
+const dot = (tone, icon) => el("span", { className: `dot ${tone}`, ariaHidden: "true" }, icon);
+const STATUS = {
+  synced: ["good", "✓", "Up to date"],
+  outdated: ["warning", "!", "Out of date"],
+  not_indexed: ["", "–", "Not indexed"],
+  still_indexed: ["critical", "×", "Still there"],
+};
+const MODES = { full: "Full crawl", incremental: "Incremental sync", webhook: "Webhook" };
+let state, source = "hubspot", searcher = "1", queue = Promise.resolve();
+const here = () => state.sources[source]; // the source being shown
+
+// One request at a time, in the order they were made, so a quick second click is never lost and
+// an older response never overwrites a newer one.
+// Requests belong to the source shown when they were made, except those for the whole page.
+function call(...request) {
+  const target = source;
+  return (queue = queue.then(() => send(target, ...request)));
+}
+
+async function send(target, method, path, body, busy = "") {
+  const wholePage = path === "/state" || path === "/reset";
+  const lastRun = state?.sources[target].runs[0]?.id ?? 0;
+  if (path === "/sync" && target === source) flow.wait(body.mode);
+  let succeeded = false;
+  $("busy").textContent = busy;
+  document.querySelectorAll("[data-sync], #reset").forEach((b) => (b.disabled = Boolean(busy)));
+  try {
+    const response = await fetch(wholePage ? `/api${path}` : `/api/sources/${target}${path}`, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body && JSON.stringify(body),
+    });
+    if (!response.ok) {
+      const detail = (await response.json().catch(() => ({}))).detail;
+      throw new Error(typeof detail === "string" ? detail : `The console returned an error (${response.status}).`);
+    }
+    state = await response.json();
+    succeeded = true;
+    $("problem").hidden = true;
+  } catch (error) {
+    $("problem").textContent = error instanceof TypeError
+      ? "The console is not responding. Check that it is still running in your terminal."
+      : error.message;
+    $("problem").hidden = false;
+  } finally {
+    $("busy").textContent = "";
+    document.querySelectorAll("[data-sync], #reset").forEach((b) => (b.disabled = false));
+  }
+  if (state) render();
+  if (target !== source) return; // the reader has moved on to another source
+  if (succeeded) viewer.follow(lastRun);
+  if (!succeeded || wholePage) flow.idle();
+  else if (path === "/settings") {
+    if ("webhooks" in body) flow.webhooksChanged();
+  } else {
+    const latest = here().runs[0];
+    flow.show(latest && latest.id > lastRun ? latest : null, path);
+  }
+}
+
+function options(select, pairs, value) {
+  select.replaceChildren(...pairs.map(([v, label]) => el("option", { value: v }, label)));
+  select.value = value;
+  return select;
+}
+
+function render() {
+  // Rebuilding the lists would drop keyboard focus, so put it back afterwards.
+  const focused = document.activeElement?.dataset?.key;
+  const people = [...state.people].sort((a, b) => a.id.localeCompare(b.id));
+  const owners = [...people.map((p) => [p.id, p.name]), ["", "Nobody"]];
+  const shown = here();
+  const teams = [...Object.entries(shown.teams), ["", `No ${shown.team_word}`]];
+
+  document.querySelectorAll(".source-name").forEach((n) => (n.textContent = shown.label));
+  $("owner-word").textContent = shown.owner_word;
+  $("sample-edit").textContent = shown.sample_edit_label;
+  $("sources").replaceChildren(...Object.entries(state.sources).map(([id, s]) =>
+    el("button", { data: { key: `source-${id}` }, ariaPressed: String(id === source), onclick: () => show(id) }, s.label)));
+  $("code").textContent = `${shown.code.own} lines describe ${shown.label}. The ${shown.code.shared.toLocaleString()} lines that sync it are shared by every source.`;
+  const kind = $("add").elements.kind;
+  options(kind, Object.entries(shown.kinds), shown.kinds[kind.value] ? kind.value : Object.keys(shown.kinds).at(-1));
+
+  $("people").replaceChildren(...people.map((p) => el("label", {},
+    el("span", {}, p.name, p.admin ? el("span", { className: "muted small" }, " admin") : ""),
+    options(el("select", { data: { key: `team-${p.id}` }, onchange: (e) => call("PUT", `/people/${p.id}/team`, { team: e.target.value }) }), teams, shown.members[p.id]))));
+
+  $("records").replaceChildren(...shown.records.map((r) => {
+    const path = `/records/${r.kind}/${r.id}`;
+    const [tone, icon, label] = STATUS[r.status];
+    const status = el("td", { className: "status" }, dot(tone, icon), label);
+    if (r.deleted) {
+      return el("tr", { className: "deleted" }, el("td", { className: "name" }, r.title), el("td", { className: "muted" }, "Deleted"), status, el("td"));
+    }
+    return el("tr", {},
+      el("td", {}, el("input", { value: r.title, title: r.title, maxLength: 120, ariaLabel: "Name", data: { key: `name-${r.id}` },
+        onchange: (e) => e.target.value.trim() ? call("PATCH", path, { title: e.target.value.trim() }) : (e.target.value = r.title) })),
+      el("td", {}, options(el("select", { ariaLabel: `${shown.owner_word} of ${r.title}`, data: { key: `owner-${r.id}` }, onchange: (e) => call("PATCH", path, { owner: e.target.value }) }), owners, r.owner)),
+      status,
+      el("td", {}, el("button", { className: "plain", title: "Delete", ariaLabel: `Delete ${r.title}`, onclick: () => call("DELETE", path) }, "×")));
+  }));
+
+  const newOwner = $("add").elements.owner;
+  options(newOwner, owners, newOwner.options.length ? newOwner.value : "1");
+  document.querySelectorAll("[data-setting]").forEach((box) => (box.checked = shown.settings[box.dataset.setting]));
+
+  const { webhooks } = shown.settings;
+  $("webhook-state").textContent = !webhooks ? "Off: edits wait for the next sync"
+    : shown.synced ? "On: edit, add or delete a record to send one" : "On: run a first sync to get started";
+  $("rate").textContent = shown.scheduled ? `${Math.round((100 * shown.succeeded) / shown.scheduled)}%` : "–";
+  $("rate-note").textContent = shown.scheduled ? `${shown.succeeded} of ${shown.scheduled}, target 95%` : "No syncs yet, target 95%";
+  $("runs").replaceChildren(...(shown.runs.length ? shown.runs.map(run) : [el("li", { className: "muted" }, "No runs yet.")]));
+
+  $("indexed").textContent = `${indexed()} documents indexed`;
+  $("as").replaceChildren(...people.map((p) => el("button", { data: { key: `as-${p.id}` }, ariaPressed: String(p.id === searcher), onclick: () => { searcher = p.id; render(); flow.search(); } },
+    p.name, el("span", { className: "muted small" }, p.admin ? "Admin" : shown.teams[shown.members[p.id]] ?? `No ${shown.team_word}`))));
+  results();
+  if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus();
+}
+
+const indexed = () => Object.values(state.sources).reduce((sum, s) => sum + s.indexed, 0);
+
+function show(id) {
+  if (id === source) return;
+  source = id;
+  render();
+  flow.idle();
+  viewer.restart();
+}
+
+function run(r, index) {
+  const time = new Date(r.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const outcome = r.success
+    ? [dot("good", "✓"), `${r.indexed} sent, ${r.deleted} deleted`]
+    : r.guard_tripped ? [dot("warning", "!"), "Stopped, nothing uploaded"] : [dot("critical", "×"), "Failed"];
+  const item = el("li", {},
+    el("div", { className: "between" }, el("span", {}, MODES[r.mode]), el("span", { className: "muted small" }, time)),
+    el("div", { className: "between small" }, el("span", {}, ...outcome),
+      el("button", { className: "plain small", onclick: () => viewer.open(r.id) }, "See data")));
+  if (r.error) item.append(el("p", { className: "error small muted" }, r.error.replace(/^\w+: /, "")));
+  // Only the latest run: an old refusal says nothing about the data as it is now.
+  if (r.guard_tripped && index === 0) {
+    item.append(el("button", { className: "small", style: "margin-top:6px", onclick: () => {
+      if (confirm("Upload this smaller crawl? Glean will delete every document that is missing from it.")) {
+        call("POST", "/sync", { mode: "full", allow_shrink: true }, "Crawling…");
+      }
+    } }, "The drop is real, upload anyway"));
+  }
+  return item;
+}
+
+function results() {
+  const person = state.people.find((p) => p.id === searcher);
+  const text = $("search").value.trim().toLowerCase();
+  const found = person.sees.filter((d) => d.title.toLowerCase().includes(text));
+  $("found").textContent = !indexed() ? "Nothing is indexed yet. Run a sync first."
+    : text ? `${found.length} of the ${person.sees.length} documents ${person.name} can see`
+    : `${person.name} can see ${person.sees.length} of ${indexed()} documents`;
+  $("results").replaceChildren(...found.map((d) => el("li", {}, el("div", {}, d.title),
+    el("div", { className: "muted small" }, `${state.sources[d.source].label} ${state.sources[d.source].types[d.type].toLowerCase()} · visible as: ${d.reason}`))));
+}
+
+document.querySelectorAll("[data-sync]").forEach((b) => b.addEventListener("click", () =>
+  call("POST", "/sync", { mode: b.dataset.sync }, b.dataset.sync === "full" ? "Crawling…" : "Syncing…")));
+document.querySelectorAll("[data-setting]").forEach((box) => box.addEventListener("change", () =>
+  call("PATCH", "/settings", { [box.dataset.setting]: box.checked })));
+$("sample-edit").addEventListener("click", () => call("POST", "/sample-edit"));
+$("add").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target.elements;
+  const title = form.title.value.trim();
+  if (!title) return;
+  await call("POST", "/records", { kind: form.kind.value, title, owner: form.owner.value });
+  if ($("problem").hidden) form.title.value = "";
+});
+$("search").addEventListener("input", () => { results(); flow.search(); });
+
+// --- data flow diagram ---------------------------------------------------------------------------
+
+const flow = (() => {
+  const NODES = {
+    source: [10, 92, 150, 64, "Source", "Records and people"],
+    full: [244, 14, 236, 56, "Full crawl", "Nightly: reads every record"],
+    incremental: [244, 96, 236, 56, "Incremental sync", "Every 15 min: reads changes"],
+    webhook: [244, 178, 236, 56, "Webhook", "On each edit: reads that record"],
+    checks: [574, 55, 190, 56, "Safety checks", "Is the data complete?"],
+    glean: [858, 72, 164, 84, "Glean", "Documents and access"],
+    person: [1086, 86, 106, 56, "Person", "Searches"],
+  };
+  const EDGES = {
+    "source-full": "M160 110 C205 110 200 42 244 42",
+    "source-incremental": "M160 124 L244 124",
+    "source-webhook": "M160 138 C205 138 200 206 244 206",
+    "incremental-full": "M362 96 L362 70",
+    "full-checks": "M480 42 C530 42 525 74 574 74",
+    "incremental-checks": "M480 124 C530 124 525 92 574 92",
+    "checks-glean": "M764 83 C812 83 810 100 858 100",
+    "webhook-glean": "M480 206 C680 206 700 132 858 132",
+    "glean-person": "M1022 114 L1086 114",
+  };
+  const svg = (tag, attributes = {}, ...children) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    node.append(...children);
+    return node;
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const nodes = {}, trails = {}, routes = {};
+  for (const [id, d] of Object.entries(EDGES)) {
+    trails[id] = svg("path", { class: "trail", d, pathLength: 1 });
+    routes[id] = svg("path", { class: "route", d });
+    $("diagram").append(routes[id], trails[id]);
+  }
+  for (const [id, [x, y, width, height, title, sub]] of Object.entries(NODES)) {
+    const middle = { x: x + width / 2, "text-anchor": "middle" };
+    const name = svg("text", { ...middle, y: y + height / 2 - 3 }, title);
+    const note = svg("text", { ...middle, y: y + height / 2 + 15, class: "sub" }, sub);
+    nodes[id] = { box: svg("g", { class: "node" }, svg("rect", { x, y, width, height, rx: 9 }), name, note), name, note };
+    $("diagram").append(nodes[id].box);
+  }
+
+  // Each new action takes a number. An older replay stops as soon as its number is out of date.
+  let current = 0;
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function clear() {
+    current += 1;
+    $("diagram").querySelectorAll(".packet").forEach((p) => p.remove());
+    Object.values(trails).forEach((t) => t.classList.remove("lit"));
+    for (const [id, node] of Object.entries(nodes)) {
+      node.box.classList.remove("lit", "waiting");
+      node.note.textContent = NODES[id][5];
+    }
+    nodes.source.name.textContent = state ? here().label : "Source";
+    const on = Boolean(state && here().settings.webhooks), armed = on && here().synced;
+    nodes.webhook.box.classList.toggle("armed", armed);
+    for (const id of ["source-webhook", "webhook-glean"]) routes[id].classList.toggle("armed", armed);
+    if (on) nodes.webhook.note.textContent = armed ? "On: waiting for an edit" : "On: needs a first sync";
+    const person = state?.people.find((p) => p.id === searcher);
+    nodes.person.name.textContent = person?.name ?? "Person";
+    return current;
+  }
+
+  function light(id, tone, note) {
+    nodes[id].box.classList.add("lit");
+    nodes[id].box.style.setProperty("--tone", `var(--${tone})`);
+    if (note) nodes[id].note.textContent = note;
+  }
+
+  async function travel(id, tone) {
+    const trail = trails[id];
+    trail.style.setProperty("--tone", `var(--${tone})`);
+    trail.classList.add("lit");
+    if (still.matches) return;
+    const packet = svg("circle", { class: "packet", r: 6 });
+    packet.style.setProperty("--tone", `var(--${tone})`);
+    $("diagram").append(packet);
+    const length = trail.getTotalLength(), started = performance.now();
+    await new Promise((resolve) => {
+      const move = (now) => {
+        const progress = Math.min(1, Math.max(0, now - started) / 550);
+        const point = trail.getPointAtLength(length * progress);
+        packet.setAttribute("cx", point.x);
+        packet.setAttribute("cy", point.y);
+        if (progress < 1 && packet.isConnected) requestAnimationFrame(move);
+        else resolve();
+      };
+      requestAnimationFrame(move);
+    });
+    packet.remove();
+  }
+
+  // A step is [edge to travel or null, node to light, color, note].
+  async function play(steps, story) {
+    const turn = clear();
+    $("story").textContent = story;
+    for (const [edge, node, tone, note] of steps) {
+      if (edge) await travel(edge, tone);
+      if (turn !== current) return;
+      light(node, note?.tone ?? tone, note?.text ?? note);
+      if (!still.matches) await pause(150);
+      if (turn !== current) return;
+    }
+  }
+
+  const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  function show(run, path) {
+    const edited = path !== "/sync", { label: name, settings, team_note: teamNote } = here();
+    if (!run) {
+      const why = path.startsWith("/people") ? teamNote
+        : settings.webhooks ? `The change is in ${name}. Webhooks start working here after the first sync, so run one now.`
+        : `The change is in ${name}. With webhooks off, Glean will not know about it until the next sync.`;
+      return play([[null, "source", "accent", "Changed here only"]], why);
+    }
+    const mode = run.mode, tone = mode;
+    const reads = count(run.source_requests, "request") + (run.retried ? `, ${run.retried} retried` : "");
+    const steps = [[null, "source", tone, edited ? "Changed" : undefined]];
+    if (run.requested === "incremental" && mode === "full") {
+      steps.push(["source-incremental", "incremental", "incremental", "Needs a full crawl"], ["incremental-full", "full", tone, reads]);
+    } else {
+      steps.push([`source-${mode}`, mode, tone, reads]);
+    }
+    const label = run.requested === mode ? MODES[mode] : "Incremental sync, which switched to a full crawl";
+    const read = `${label}: ${count(run.source_requests, "request")} to ${name}`;
+    const stoppedEarly = !run.success && run.glean_requests === 0;
+    if (mode !== "webhook") {
+      const verdict = run.guard_tripped ? { tone: "warning", text: "! Stopped here" }
+        : stoppedEarly ? { tone: "critical", text: "× Failed" } : "✓ Passed";
+      steps.push([`${mode}-checks`, "checks", tone, verdict]);
+    }
+    if (stoppedEarly) {
+      return play(steps, `${read}. ${run.guard_tripped ? "Too much was missing, so nothing was sent to Glean." : "It failed before anything was sent to Glean."}`);
+    }
+    const written = mode === "full" ? `All ${run.indexed} replaced` : `${run.indexed} sent, ${run.deleted} deleted`;
+    steps.push([mode === "webhook" ? "webhook-glean" : "checks-glean", "glean", tone,
+      run.success ? written : { tone: "critical", text: "× Failed" }]);
+    const ending = !run.success ? "It failed while writing to Glean."
+      : mode === "full" ? `The whole index was replaced with ${count(run.indexed, "document")}.`
+      : `${count(run.indexed, "document")} sent and ${run.deleted} deleted. Everything else was left alone.`;
+    const aside = mode !== "webhook" && settings.webhooks ? " No webhook was involved: those are sent when a record is edited." : "";
+    return play(steps, mode === "webhook" ? `You edited a record, so ${name} sent a webhook. ${read}. ${ending}` : `${read}. ${ending}${aside}`);
+  }
+
+  return {
+    show,
+    webhooksChanged() {
+      clear();
+      $("story").textContent = !here().settings.webhooks ? `Webhooks are off. Edits stay in ${here().label} until the next sync.`
+        : here().synced ? "Webhooks are on and waiting. Edit, add or delete a record to send one."
+        : "Webhooks are on, but this page needs a first sync before they work. Run one, then edit a record.";
+    },
+    idle() {
+      clear();
+      $("story").textContent = "Click something below to see which way the data goes.";
+    },
+    wait(mode) {
+      clear();
+      light("source", mode);
+      light(mode, mode, "Running…");
+      nodes[mode].box.classList.add("waiting");
+      $("story").textContent = `${MODES[mode]} is running.`;
+    },
+    search() {
+      const person = state.people.find((p) => p.id === searcher);
+      play([[null, "glean", "accent"], ["glean-person", "person", "accent", `Sees ${person.sees.length}`]],
+        `${person.name}'s search reads Glean only. Glean returns what ${person.name} is allowed to see, without asking the sources.`);
+    },
+  };
+})();
+
+// --- data viewer --------------------------------------------------------------------------------
+
+const viewer = (() => {
+  const ACTIONS = {
+    added: ["accent", "+", "Added"],
+    updated: ["warning", "!", "Updated"],
+    removed: ["critical", "−", "Removed"],
+    resent: ["", "=", "No change"],
+  };
+  let loaded = null, runId = null, picked = null;
+
+  const person = (id) => state.people.find((p) => p.id === id)?.name ?? `User ${id}`;
+  const group = (name) => here().groups[name] ?? name;
+  const when = (value) => new Date(value).toLocaleString();
+
+  // Glean fields in reading order. The raw JSON is one click away.
+  function gleanFields(doc) {
+    if (!doc) return {};
+    const acl = doc.permissions ?? {};
+    const who = [...(acl.allowedUsers ?? []).map((u) => person(u.datasourceUserId)), ...(acl.allowedGroups ?? []).map(group)];
+    return {
+      "Title": doc.title,
+      "Who can see it": who.join(", ") || "Nobody",
+      "Owner": doc.owner ? person(doc.owner.datasourceUserId) : "Nobody",
+      "Searchable text": doc.body?.textContent || "(empty)",
+      "Filters": (doc.customProperties ?? []).map((p) => `${p.name}: ${p.value}`).join("\n") || "(none)",
+      "Updated": when(doc.updatedAt * 1000),
+      "ID": doc.id,
+      "Link": doc.viewURL,
+    };
+  }
+
+  // The source's own names, with the IDs of people and teams explained.
+  function sourceFields(row) {
+    const explain = (name, value) => value === null || value === "" ? "(empty)"
+      : /owner_id|assignee_id/.test(name) ? `${value} (${person(String(value))})`
+      : name === "group_id" ? `${value} (${here().teams[value] ?? "unknown"})` : String(value);
+    const { properties = {}, ...rest } = row;
+    return Object.fromEntries(Object.entries({ ...properties, ...rest }).map(([name, value]) => [name, explain(name, value)]));
+  }
+
+  function fields(values, previous) {
+    return el("dl", {}, ...Object.entries(values).map(([name, value]) => {
+      const changed = previous && previous[name] !== value;
+      return el("div", { className: changed ? "changed" : "" }, el("dt", {}, changed ? `${name} (changed)` : name),
+        el("dd", {}, ...(changed ? [el("del", {}, previous[name] ?? "(empty)")] : []), value));
+    }));
+  }
+
+  const raw = (title, value) => el("details", {}, el("summary", {}, title), el("pre", { tabIndex: 0 }, JSON.stringify(value, null, 2)));
+
+  function detail(change) {
+    if (!change) return $("detail").replaceChildren();
+    const removed = change.action === "removed";
+    $("detail").replaceChildren(
+      el("h3", {}, change.title),
+      el("div", { className: "compare" },
+        el("div", {}, el("h3", {}, `${here().label} record`), change.source ? fields(sourceFields(change.source)) : el("p", { className: "muted" }, `No longer in ${here().label}.`)),
+        el("div", {}, el("h3", {}, removed ? "Glean document, before it was removed" : "Glean document"),
+          fields(gleanFields(change.glean ?? change.previous), change.action === "updated" ? gleanFields(change.previous) : null))),
+      raw(`${here().label} JSON`, change.source),
+      raw(removed ? "Glean JSON, before it was removed" : "Glean JSON, as sent", change.glean ?? change.previous));
+  }
+
+  function groups() {
+    const rows = loaded.groups.map((g) => {
+      const moves = [...g.joined.map((id) => `${person(id)} joined`), ...g.left.map((id) => `${person(id)} left`)];
+      return el("div", { className: moves.length ? "changed" : "" }, el("dt", {}, group(g.name) + (moves.length ? ` (${moves.join(", ")})` : "")),
+        el("dd", {}, g.members.map(person).join(", ") || "Nobody"));
+    });
+    $("detail").replaceChildren(el("h3", {}, "Groups and their members"), el("dl", {}, ...rows));
+  }
+
+  function draw() {
+    const run = here().runs.find((r) => r.id === runId);
+    const documents = loaded?.documents ?? [];
+    const tally = (action) => documents.filter((d) => d.action === action).length;
+    const name = (r) => `${MODES[r.mode]}, ${new Date(r.at).toLocaleTimeString()}`;
+
+    options($("load"), here().runs.map((r) => [String(r.id), name(r)]), String(runId));
+    const choices = [["", `All documents (${documents.length})`],
+      ...Object.keys(ACTIONS).filter(tally).map((a) => [a, `${ACTIONS[a][2]} (${tally(a)})`]),
+      ...(loaded?.groups_sent ? [["groups", "People and groups"]] : [])];
+    const chosen = choices.some(([value]) => value === $("action").value) ? $("action").value : "";
+    options($("action"), choices, chosen);
+    $("load").hidden = $("action").hidden = !run;
+
+    $("load-note").textContent = !run ? "Run a sync to see the data it loads."
+      : chosen === "groups" ? "Membership after this load. Together with each document's access list, it decides who can see what."
+      : !run.glean_requests ? "This run sent nothing to Glean, so the index is unchanged."
+      : !documents.length ? "No documents needed sending. People and groups were refreshed."
+      : run.mode === "full" ? "A full crawl sends every document again, even those with no change."
+      : "Only these documents were sent or deleted.";
+    $("panes").hidden = !documents.length && chosen !== "groups";
+
+    if (chosen === "groups") {
+      $("changes").hidden = true;
+      return groups();
+    }
+    const shown = documents.filter((d) => !chosen || d.action === chosen);
+    if (!shown.some((d) => d.id === picked)) picked = shown[0]?.id ?? null;
+    $("changes").hidden = false;
+    $("changes").replaceChildren(...shown.map((d) => {
+      const [tone, icon, label] = ACTIONS[d.action];
+      return el("li", {}, el("button", { ariaPressed: String(d.id === picked), data: { key: `doc-${d.id}` }, onclick: () => {
+        picked = d.id;
+        draw();
+        document.querySelector(`[data-key="doc-${d.id}"]`)?.focus({ preventScroll: true });
+      } }, el("span", { className: "status" }, dot(tone, icon), label), el("span", {}, d.title, " ", el("span", { className: "muted small" }, here().types[d.type]))));
+    }));
+    detail(shown.find((d) => d.id === picked));
+  }
+
+  async function select(id) {
+    const from = source;
+    runId = id;
+    loaded = null;
+    if (id !== null) {
+      const response = await fetch(`/api/sources/${from}/runs/${id}/data`).catch(() => null);
+      const found = response?.ok ? await response.json() : null;
+      if (id !== runId || from !== source) return; // another load was chosen meanwhile
+      loaded = found;
+    }
+    const top = $("changes").scrollTop;
+    draw();
+    $("changes").scrollTop = top;
+  }
+
+  $("load").addEventListener("change", () => select(Number($("load").value)));
+  $("action").addEventListener("change", draw);
+  return {
+    // Switch to a new run when there is one, and otherwise leave the reader where they are.
+    follow(lastRun) {
+      const latest = here().runs[0];
+      if (!latest) select(null);
+      else if (latest.id > lastRun || !here().runs.some((r) => r.id === runId)) {
+        $("action").value = "";
+        picked = null;
+        select(latest.id);
+      }
+    },
+    // Another source is shown now, with loads of its own.
+    restart() {
+      $("action").value = "";
+      picked = null;
+      select(here().runs[0]?.id ?? null);
+    },
+    async open(id) {
+      $("action").value = "";
+      picked = null;
+      await select(id);
+      $("viewer").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    },
+  };
+})();
+
+$("reset").addEventListener("click", () => {
+  if (confirm("Start over? This clears your edits, the index and the run history.")) call("POST", "/reset", undefined, "Starting over…");
+});
+call("GET", "/state");
+</script>
+</body>
+</html>

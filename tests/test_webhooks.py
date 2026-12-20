@@ -73,7 +73,8 @@ def aws(monkeypatch):
         queue = boto3.client("sqs").create_queue(QueueName="hooks")["QueueUrl"]
         monkeypatch.setenv("CONNECTOR_SECRET_ID", "hubspot")
         monkeypatch.setenv("WEBHOOK_QUEUE_URL", queue)
-        webhook_lambdas._client_secret.cache_clear()
+        monkeypatch.setenv("CONNECTOR", "hubspot")
+        webhook_lambdas._signing_secret.cache_clear()
         webhook_lambdas._sqs.cache_clear()
         yield queue
 
@@ -112,6 +113,7 @@ def test_receiver_queues_signed_requests_only(aws):
 def test_processor_refreshes_the_queued_records(world, monkeypatch):
     world.engine().run("full")
     world.hub.archive("companies", world.birch)
+    monkeypatch.setenv("CONNECTOR", "hubspot")
     monkeypatch.setattr(webhook_lambdas, "build_engine", lambda _: world.engine())
     body = json.dumps([["companies", world.birch]])
     webhook_lambdas.process({"Records": [{"body": body}]}, None)

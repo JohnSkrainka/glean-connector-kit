@@ -34,5 +34,5 @@ Access can also change without any record changing:
   will come up in UAT, so it is in the integration spec and the UAT checklist.
 - Someone restricted to "owned only" could see **more** in Glean than in HubSpot: their teammates'
   records. Customers who use that setting should map owner-only access instead, a one-line change in
-  `map_permissions`.
+  `_owned_by`.
 - A revoked user keeps access until the next run, up to 15 minutes, plus Glean's processing time.

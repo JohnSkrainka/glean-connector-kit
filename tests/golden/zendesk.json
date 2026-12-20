@@ -1,0 +1,430 @@
+{
+ "all": [
+  {
+   "document": {
+    "body": "Help",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": "1",
+    "permissions": {
+     "groups": [
+      "all-tickets",
+      "group-30"
+     ],
+     "public": false,
+     "users": [
+      "1"
+     ]
+    },
+    "properties": {
+     "priority": "normal",
+     "status": "open"
+    },
+    "ref": {
+     "id": "ticket-5001",
+     "object_type": "ticket"
+    },
+    "title": "Wrong invoice",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://acme.zendesk.com/agent/tickets/5001"
+   },
+   "record": [
+    "tickets",
+    "5001"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [
+      "all-tickets"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "priority": "normal",
+     "status": "open"
+    },
+    "ref": {
+     "id": "ticket-5003",
+     "object_type": "ticket"
+    },
+    "title": "Unrouted",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://acme.zendesk.com/agent/tickets/5003"
+   },
+   "record": [
+    "tickets",
+    "5003"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [
+      "group-50"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "status": "open"
+    },
+    "ref": {
+     "id": "ticket-5002",
+     "object_type": "ticket"
+    },
+    "title": "Contract",
+    "updated_at": "2026-03-01T12:30:15+00:00",
+    "url": "https://acme.zendesk.com/agent/tickets/5002"
+   },
+   "record": [
+    "tickets",
+    "5002"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [
+      "group-50"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "status": "open"
+    },
+    "ref": {
+     "id": "ticket-5002",
+     "object_type": "ticket"
+    },
+    "title": "Contract",
+    "updated_at": "2026-03-01T12:30:15+00:00",
+    "url": "https://acme.zendesk.com/agent/tickets/5002"
+   },
+   "record": [
+    "tickets",
+    "5002"
+   ]
+  }
+ ],
+ "datasource": {
+  "category": "TICKETS",
+  "display_name": "Zendesk Tickets",
+  "home_url": "https://acme.zendesk.com/agent",
+  "name": "zendesktickets",
+  "object_types": {
+   "ticket": "Ticket"
+  },
+  "properties": [
+   {
+    "label": "Status",
+    "name": "status"
+   },
+   {
+    "label": "Priority",
+    "name": "priority"
+   }
+  ],
+  "url_regex": "https://acme\\.zendesk\\.com/agent/tickets/\\d+"
+ },
+ "deleted": [
+  {
+   "id": "ticket-5005",
+   "object_type": "ticket"
+  }
+ ],
+ "expected_count": null,
+ "get": {
+  "tickets 5001": {
+   "now": {
+    "document": {
+     "body": "Help",
+     "created_at": "2026-01-01T00:00:00+00:00",
+     "owner_id": "1",
+     "permissions": {
+      "groups": [
+       "all-tickets",
+       "group-30"
+      ],
+      "public": false,
+      "users": [
+       "1"
+      ]
+     },
+     "properties": {
+      "priority": "normal",
+      "status": "open"
+     },
+     "ref": {
+      "id": "ticket-5001",
+      "object_type": "ticket"
+     },
+     "title": "Wrong invoice",
+     "updated_at": "2026-01-01T00:00:00+00:00",
+     "url": "https://acme.zendesk.com/agent/tickets/5001"
+    },
+    "record": [
+     "tickets",
+     "5001"
+    ]
+   },
+   "ref": {
+    "id": "ticket-5001",
+    "object_type": "ticket"
+   }
+  },
+  "tickets 5004": {
+   "now": null,
+   "ref": {
+    "id": "ticket-5004",
+    "object_type": "ticket"
+   }
+  },
+  "tickets 9": {
+   "now": null,
+   "ref": {
+    "id": "ticket-9",
+    "object_type": "ticket"
+   }
+  }
+ },
+ "identities": {
+  "groups": {
+   "all-tickets": [
+    "2",
+    "9"
+   ],
+   "group-30": [
+    "1",
+    "2"
+   ],
+   "group-50": [
+    "2"
+   ]
+  },
+  "users": [
+   {
+    "active": true,
+    "email": "ana@example.com",
+    "id": "1",
+    "name": "Ana"
+   },
+   {
+    "active": true,
+    "email": "ben@example.com",
+    "id": "2",
+    "name": "Ben"
+   },
+   {
+    "active": true,
+    "email": "root@example.com",
+    "id": "9",
+    "name": "Root"
+   }
+  ]
+ },
+ "requests": [
+  {
+   "body": [],
+   "call": "GET /api/v2/deleted_tickets",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[size]",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/group_memberships",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[after]",
+     "2"
+    ],
+    [
+     "page[size]",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/group_memberships",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[size]",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/groups",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[size]",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/incremental/tickets/cursor",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "cursor",
+     "946684800-2"
+    ],
+    [
+     "exclude_deleted",
+     "true"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/incremental/tickets/cursor",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "exclude_deleted",
+     "true"
+    ],
+    [
+     "start_time",
+     "1769904000"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/incremental/tickets/cursor",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "exclude_deleted",
+     "true"
+    ],
+    [
+     "start_time",
+     "946684800"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/tickets/5001",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/tickets/5004",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/tickets/9",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/users",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[after]",
+     "2"
+    ],
+    [
+     "page[size]",
+     "100"
+    ],
+    [
+     "role[]",
+     "admin"
+    ],
+    [
+     "role[]",
+     "agent"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /api/v2/users",
+   "headers": {
+    "accept": "*/*",
+    "authorization": "Bearer mock-zendesk-token"
+   },
+   "query": [
+    [
+     "page[size]",
+     "100"
+    ],
+    [
+     "role[]",
+     "admin"
+    ],
+    [
+     "role[]",
+     "agent"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,412 @@
+{
+ "all": [
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": "ana",
+    "permissions": {
+     "groups": [
+      "repo-acme-app"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "repo": "acme/app",
+     "state": "open"
+    },
+    "ref": {
+     "id": "acme/app#1",
+     "object_type": "issue"
+    },
+    "title": "acme/app 1",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://github.com/acme/app/issues/1"
+   },
+   "record": [
+    "issue",
+    "acme/app#1"
+   ]
+  },
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15+00:00",
+    "owner_id": "ana",
+    "permissions": {
+     "groups": [
+      "repo-acme-app"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "repo": "acme/app",
+     "state": "open"
+    },
+    "ref": {
+     "id": "acme/app#2",
+     "object_type": "pull"
+    },
+    "title": "acme/app 2",
+    "updated_at": "2026-03-01T12:30:15+00:00",
+    "url": "https://github.com/acme/app/pull/2"
+   },
+   "record": [
+    "pull",
+    "acme/app#2"
+   ]
+  },
+  {
+   "document": {
+    "body": "It broke",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "owner_id": null,
+    "permissions": {
+     "groups": [],
+     "public": true,
+     "users": []
+    },
+    "properties": {
+     "repo": "acme/site",
+     "state": "open"
+    },
+    "ref": {
+     "id": "acme/site#1",
+     "object_type": "issue"
+    },
+    "title": "acme/site 1",
+    "updated_at": "2026-01-01T00:00:00+00:00",
+    "url": "https://github.com/acme/site/issues/1"
+   },
+   "record": [
+    "issue",
+    "acme/site#1"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "document": {
+    "body": "",
+    "created_at": "2026-03-01T12:30:15+00:00",
+    "owner_id": "ana",
+    "permissions": {
+     "groups": [
+      "repo-acme-app"
+     ],
+     "public": false,
+     "users": []
+    },
+    "properties": {
+     "repo": "acme/app",
+     "state": "open"
+    },
+    "ref": {
+     "id": "acme/app#2",
+     "object_type": "pull"
+    },
+    "title": "acme/app 2",
+    "updated_at": "2026-03-01T12:30:15+00:00",
+    "url": "https://github.com/acme/app/pull/2"
+   },
+   "record": [
+    "pull",
+    "acme/app#2"
+   ]
+  }
+ ],
+ "datasource": {
+  "category": "TICKETS",
+  "display_name": "GitHub Issues",
+  "home_url": "https://github.com",
+  "name": "githubissues",
+  "object_types": {
+   "issue": "Issue",
+   "pull": "Pull request"
+  },
+  "properties": [
+   {
+    "label": "Repository",
+    "name": "repo"
+   },
+   {
+    "label": "State",
+    "name": "state"
+   }
+  ],
+  "url_regex": "https://github\\.com/[^/]+/[^/]+/(issues|pull)/\\d+.*"
+ },
+ "deleted": [],
+ "expected_count": null,
+ "get": {
+  "issue acme/site#9": {
+   "now": null,
+   "ref": {
+    "id": "acme/site#9",
+    "object_type": "issue"
+   }
+  },
+  "pull acme/app#2": {
+   "now": {
+    "document": {
+     "body": "",
+     "created_at": "2026-03-01T12:30:15+00:00",
+     "owner_id": "ana",
+     "permissions": {
+      "groups": [
+       "repo-acme-app"
+      ],
+      "public": false,
+      "users": []
+     },
+     "properties": {
+      "repo": "acme/app",
+      "state": "open"
+     },
+     "ref": {
+      "id": "acme/app#2",
+      "object_type": "pull"
+     },
+     "title": "acme/app 2",
+     "updated_at": "2026-03-01T12:30:15+00:00",
+     "url": "https://github.com/acme/app/pull/2"
+    },
+    "record": [
+     "pull",
+     "acme/app#2"
+    ]
+   },
+   "ref": {
+    "id": "acme/app#2",
+    "object_type": "pull"
+   }
+  }
+ },
+ "identities": {
+  "groups": {
+   "repo-acme-app": [
+    "ana"
+   ]
+  },
+  "users": [
+   {
+    "active": true,
+    "email": "ana@example.com",
+    "id": "ana",
+    "name": "ana"
+   },
+   {
+    "active": true,
+    "email": "ben@example.com",
+    "id": "ben",
+    "name": "ben"
+   }
+  ]
+ },
+ "requests": [
+  {
+   "body": [],
+   "call": "GET /repos/acme/app",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/app/collaborators",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "per_page",
+     "100"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/app/issues",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "direction",
+     "asc"
+    ],
+    [
+     "page",
+     "2"
+    ],
+    [
+     "per_page",
+     "100"
+    ],
+    [
+     "sort",
+     "created"
+    ],
+    [
+     "state",
+     "all"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/app/issues",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "direction",
+     "asc"
+    ],
+    [
+     "per_page",
+     "100"
+    ],
+    [
+     "since",
+     "2026-02-01T00:00:00Z"
+    ],
+    [
+     "sort",
+     "created"
+    ],
+    [
+     "state",
+     "all"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/app/issues",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "direction",
+     "asc"
+    ],
+    [
+     "per_page",
+     "100"
+    ],
+    [
+     "sort",
+     "created"
+    ],
+    [
+     "state",
+     "all"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/app/issues/2",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/site",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": []
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/site/issues",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "direction",
+     "asc"
+    ],
+    [
+     "per_page",
+     "100"
+    ],
+    [
+     "since",
+     "2026-02-01T00:00:00Z"
+    ],
+    [
+     "sort",
+     "created"
+    ],
+    [
+     "state",
+     "all"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/site/issues",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": [
+    [
+     "direction",
+     "asc"
+    ],
+    [
+     "per_page",
+     "100"
+    ],
+    [
+     "sort",
+     "created"
+    ],
+    [
+     "state",
+     "all"
+    ]
+   ]
+  },
+  {
+   "body": [],
+   "call": "GET /repos/acme/site/issues/9",
+   "headers": {
+    "accept": "application/vnd.github+json",
+    "authorization": "Bearer t0ken",
+    "x-github-api-version": "2022-11-28"
+   },
+   "query": []
+  }
+ ]
+}

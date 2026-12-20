@@ -7,14 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from connector_kit.engine import EngineConfig, SyncEngine
-from connector_kit.http import HttpClient, Throttle
+from connector_kit.http import Throttle
 from connector_kit.metrics import SyncResult
+from connector_kit.rest import RestSource, connect
 from connector_kit.secrets import MemorySecretStore
 from connector_kit.sink import GleanSink
 from connector_kit.state import MemoryStateStore
-from connectors.hubspot.auth import HubSpotAuth
-from connectors.hubspot.client import HubSpotClient, daily_limit_reached
-from connectors.hubspot.source import HubSpotSource
+from connectors.hubspot.source import HUBSPOT
 from mocks import glean as mock_glean
 from mocks import hubspot as mock_hubspot
 
@@ -38,6 +37,7 @@ class World:
         self.state = MemoryStateStore()
         self.metrics = RecordedMetrics()
         self.sleeps: list[float] = []
+        self.definition = HUBSPOT
         self.secrets = MemorySecretStore(
             {
                 "client_id": mock_hubspot.CLIENT_ID,
@@ -67,19 +67,15 @@ class World:
         )
         self.sink.register(self.source().datasource)
 
-    def client(self, **kwargs: int) -> HubSpotClient:
-        raw = HttpClient(self._hub_http, sleep=self.sleeps.append)
-        auth = HubSpotAuth(raw, self.secrets, "https://hub.test")
-        http = HttpClient(
-            self._hub_http,
-            lambda: {"Authorization": f"Bearer {auth.access_token()}"},
-            is_quota_exhausted=daily_limit_reached,
-            sleep=self.sleeps.append,
+    def source(self) -> RestSource:
+        env = {
+            "HUBSPOT_BASE_URL": "https://hub.test",
+            "HUBSPOT_PORTAL_ID": "555",
+            "HUBSPOT_ADMIN_EMAILS": "root@example.com",
+        }
+        return connect(
+            self.definition, self.secrets, env, client=self._hub_http, sleep=self.sleeps.append
         )
-        return HubSpotClient(http, "https://hub.test", Throttle(1000), **kwargs)
-
-    def source(self) -> HubSpotSource:
-        return HubSpotSource(self.client(), "555", frozenset({"root@example.com"}))
 
     def engine(self, config: EngineConfig | None = None) -> SyncEngine:
         # A new source each time, as in production, so cached owners never go stale.

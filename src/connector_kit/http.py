@@ -77,6 +77,7 @@ class HttpClient:
         base_delay: float = 0.5,
         max_delay: float = 60.0,
         is_quota_exhausted: Callable[[httpx.Response], bool] = lambda _: False,
+        rate_limit_wait: Callable[[httpx.Response], float | None] = lambda _: None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._client = client
@@ -85,6 +86,9 @@ class HttpClient:
         self._base_delay = base_delay
         self._max_delay = max_delay
         self._is_quota_exhausted = is_quota_exhausted
+        # For sources that signal a rate limit in their own way: seconds to wait, or None if it
+        # is not one. Responses with a retryable status and a Retry-After header need no help.
+        self._rate_limit_wait = rate_limit_wait
         self._sleep = sleep
 
     def request(
@@ -108,9 +112,12 @@ class HttpClient:
                 detail = response.text[:300]
                 if response.status_code == 429 and self._is_quota_exhausted(response):
                     raise QuotaExhausted(429, method, path, detail)
-                if response.status_code not in RETRYABLE_STATUS or attempt == self._max_attempts:
+                retry_after = self._rate_limit_wait(response)
+                retryable = retry_after is not None or response.status_code in RETRYABLE_STATUS
+                if not retryable or attempt == self._max_attempts:
                     raise ApiError(response.status_code, method, path, detail)
-                retry_after = parse_retry_after(response.headers.get("Retry-After"))
+                if retry_after is None:
+                    retry_after = parse_retry_after(response.headers.get("Retry-After"))
                 reason = str(response.status_code)
 
             delay = self._delay(attempt, retry_after)

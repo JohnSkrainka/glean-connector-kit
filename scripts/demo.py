@@ -6,33 +6,19 @@ import contextlib
 import io
 import json
 import os
-import socket
 import tempfile
-import threading
-import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
-import uvicorn
-from fastapi import FastAPI
 
 from connector_app import cli
 from connector_app.runtime import secret_store
 from connector_kit.http import HttpClient
-from connectors.hubspot.auth import HubSpotAuth
+from connectors.hubspot.source import HUBSPOT
 from mocks import glean as mock_glean
 from mocks import hubspot as mock_hubspot
-
-
-def serve(app: FastAPI) -> str:
-    listener = socket.socket()
-    listener.bind(("127.0.0.1", 0))
-    server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
-    threading.Thread(target=server.run, args=([listener],), daemon=True).start()
-    while not server.started:
-        time.sleep(0.01)
-    return f"http://127.0.0.1:{listener.getsockname()[1]}"
+from mocks.server import serve
 
 
 def step(title: str) -> None:
@@ -56,12 +42,13 @@ def sync(*args: str) -> None:
 
 def main() -> None:
     hub, glean = mock_hubspot.MockHubSpot(), mock_glean.MockGlean()
-    hub_url = serve(mock_hubspot.create_app(hub))
+    hub_url, _ = serve(mock_hubspot.create_app(hub))
+    glean_url, _ = serve(mock_glean.create_app(glean))
     os.environ |= {
         "HUBSPOT_BASE_URL": hub_url,
         "HUBSPOT_PORTAL_ID": "555",
         "HUBSPOT_ADMIN_EMAILS": "root@example.com",
-        "GLEAN_SERVER_URL": serve(mock_glean.create_app(glean)),
+        "GLEAN_SERVER_URL": glean_url,
         "GLEAN_INDEXING_API_TOKEN": mock_glean.TOKEN,
     }
 
@@ -83,8 +70,8 @@ def main() -> None:
     step("1. Authorize HubSpot (OAuth code exchange) and register the Glean datasource")
     store = secret_store("hubspot")
     store.write({"client_id": mock_hubspot.CLIENT_ID, "client_secret": mock_hubspot.CLIENT_SECRET})
-    auth = HubSpotAuth(HttpClient(httpx.Client()), store, hub_url)
-    auth.exchange_code("mock-code", cli.REDIRECT_URI)
+    tokens = HUBSPOT.auth.tokens(HttpClient(httpx.Client()), store, hub_url)
+    tokens.exchange_code("mock-code", cli.REDIRECT_URI)
     print("  ", end="")
     cli.main(["register", "hubspot"])
 

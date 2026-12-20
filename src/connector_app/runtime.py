@@ -10,6 +10,7 @@ import boto3
 
 from connector_kit.engine import SyncEngine
 from connector_kit.metrics import EmfMetrics
+from connector_kit.rest import connect
 from connector_kit.secrets import AwsSecretStore, FileSecretStore, SecretStore
 from connector_kit.sink import GleanSink
 from connector_kit.source import Source
@@ -38,7 +39,7 @@ def _glean_token(env: Mapping[str, str]) -> str:
 
 
 def build_source(connector: str, env: Mapping[str, str] = os.environ) -> Source:
-    return CONNECTORS[connector](secret_store(connector, env), env)
+    return connect(CONNECTORS[connector], secret_store(connector, env), env)
 
 
 def build_sink(source: Source, env: Mapping[str, str] = os.environ) -> GleanSink:
