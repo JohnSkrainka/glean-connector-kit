@@ -26,11 +26,15 @@ A full crawl is written to a local staging table first. It is uploaded only if:
 3. it is within 10% of the last good crawl, and of the source's own total where one exists;
 4. the SQL data-quality checks pass.
 
-Otherwise nothing is sent, the `GuardTripped` alarm fires and a person decides. If the drop is real,
-they run `connector sync <name> --mode full --allow-shrink`. Tiny datasources may always lose up to 5
-documents, so that deleting one record of eight does not page anyone.
+Otherwise nothing is sent and the run counts as failed. An empty or short crawl (2 and 3) also sets off the
+deletion guard alarm, because a person has to decide whether the drop is real. If it is, they run
+`connector sync <name> --mode full --allow-shrink`.
 
-Identity uploads replace data too, so a source that returns no users is refused in the same way.
+Tiny datasources may always lose up to 5 documents, so that deleting one record of eight does not page
+anyone.
+
+Identity uploads replace data too, so a source that returns no users is refused in the same way,
+on incremental runs too.
 
 The saved watermark is the time the crawl **started**. A record created or deleted during a crawl can
 be wrong in Glean until the next incremental run corrects it.

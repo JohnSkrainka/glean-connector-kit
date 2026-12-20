@@ -4,18 +4,21 @@
 
 ## Context
 
-HubSpot may deliver webhook events late, twice or out of order, and drops them after about 24 hours of
-failed retries. Applying events in arrival order could resurrect a deleted record.
+Webhook events can arrive late, twice or out of order, and a source gives up on them eventually. HubSpot, for
+example, drops an event after about 24 hours of failed retries. Applying events in arrival order could resurrect
+a deleted record.
 
 ## Decision
 
 An event only tells us that a record needs another look. The processor reads the record's current state
-from HubSpot, then indexes it, or deletes it if it is gone. Processing an event twice, or in the wrong
+from the source, then indexes it, or deletes it if it is gone. Processing an event twice, or in the wrong
 order, ends in the same place.
 
-The receiver checks HubSpot's v3 signature and timestamp, puts record IDs on a queue and answers within
+The receiver checks the signature and timestamp, puts record IDs on a queue and answers within
 HubSpot's 5 second limit. No customer data goes on the queue. After 5 failures a message moves to a
 dead-letter queue, which has an alarm.
+
+Each source's definition says how to check its signature. HubSpot and Zendesk both work this way.
 
 ## Consequences
 

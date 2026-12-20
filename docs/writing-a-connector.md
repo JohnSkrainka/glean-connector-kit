@@ -6,7 +6,11 @@ state and metrics.
 
 1. Create `src/connectors/<name>.py` with a definition.
 2. Add it to the list in [`registry.py`](../src/connectors/registry.py).
-3. Add a `module` block to each file in `infra/envs`.
+3. Add a `module` block to each file in `infra/envs`. Set `enable_webhooks = true` if the source has them.
+
+That is enough for the command line and for deployment. The web console needs two more things, because it has
+made-up data to show and edit: a mock server in [`src/mocks`](../src/mocks), and a class in
+[`workspaces.py`](../src/connector_console/workspaces.py). HubSpot and Zendesk have both. GitHub has only a mock.
 
 [Zendesk](../src/connectors/zendesk.py) is the best one to copy: one file, and the first source written this way.
 [`test_definition.py`](../tests/test_definition.py) has a complete made-up source in about 40 lines.
